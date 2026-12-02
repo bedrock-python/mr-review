@@ -108,9 +108,10 @@
     "patchedDependencies": {
       "expect-type@1.4.0": "patches/expect-type@1.4.0.patch"
     },
-    "//overrides": "@storybook/addon-actions pins uuid@9, which carries GHSA-w5hq-g745-h8pq (missing buffer bounds check in v3/v5/v6). Storybook only calls v4() without a buffer, but the alert stays open until the dependency moves. Drop this override once Storybook ships a release that depends on uuid>=11.1.1.",
+    "//overrides": "@storybook/addon-actions pins uuid@9, which carries GHSA-w5hq-g745-h8pq (missing buffer bounds check in v3/v5/v6). Storybook only calls v4() without a buffer, but the alert stays open until the dependency moves. Drop this override once Storybook ships a release that depends on uuid>=11.1.1. @storybook/react-vite reaches minimatch@9 through @joshwooding/vite-plugin-react-docgen-typescript and glob@10, and minimatch has no 9.x fix for GHSA-c859-jr93-m5j4 (escape() output matches more or less than the literal input). glob@10 only imports Minimatch, GLOBSTAR, escape and unescape, which minimatch@11 still exports. Drop that override once the docgen plugin moves to glob>=11.",
     "overrides": {
-      "uuid@9": "^11.1.1"
+      "uuid@9": "^11.1.1",
+      "minimatch@9": "^11.0.8"
     }
   }
 }
