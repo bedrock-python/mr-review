@@ -108,10 +108,10 @@
     "patchedDependencies": {
       "expect-type@1.4.0": "patches/expect-type@1.4.0.patch"
     },
-    "//overrides": "@storybook/addon-actions pins uuid@9, which carries GHSA-w5hq-g745-h8pq (missing buffer bounds check in v3/v5/v6). Storybook only calls v4() without a buffer, but the alert stays open until the dependency moves. Drop this override once Storybook ships a release that depends on uuid>=11.1.1. @storybook/react-vite reaches minimatch@9 through @joshwooding/vite-plugin-react-docgen-typescript and glob@10, and minimatch has no 9.x fix for GHSA-c859-jr93-m5j4 (escape() output matches more or less than the literal input). glob@10 only imports Minimatch, GLOBSTAR, escape and unescape, which minimatch@11 still exports. Drop that override once the docgen plugin moves to glob>=11.",
+    "//overrides": "@storybook/addon-actions pins uuid@9, which carries GHSA-w5hq-g745-h8pq (missing buffer bounds check in v3/v5/v6). Storybook only calls v4() without a buffer, but the alert stays open until the dependency moves. Drop this override once Storybook ships a release that depends on uuid>=11.1.1. @storybook/react-vite pins @joshwooding/vite-plugin-react-docgen-typescript@0.5.0, which depends on glob@10. glob has no 10.x fix for GHSA-c6wh-w8c3-cv3g (absolute ignore patterns skipped when cwd contains braces), and its minimatch@9 has none for GHSA-c859-jr93-m5j4. glob@14 keeps the globSync API the plugin calls and brings minimatch@11. Do not override minimatch alone: glob@10 with minimatch@11 matches no files. Drop this override once Storybook moves to a docgen plugin without glob@10.",
     "overrides": {
       "uuid@9": "^11.1.1",
-      "minimatch@9": "^11.0.8"
+      "glob@10": "^14.0.6"
     }
   }
 }
