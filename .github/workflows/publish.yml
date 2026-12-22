@@ -5,6 +5,17 @@ on:
     tags:
       - "mr-review-v*"
       - "web-app-v*"
+  # Called by release.yml: a tag pushed with GITHUB_TOKEN does not start a workflow.
+  workflow_call:
+    inputs:
+      api_version:
+        type: string
+        required: false
+        default: ""
+      web_version:
+        type: string
+        required: false
+        default: ""
   workflow_dispatch:
     inputs:
       api_version:
@@ -32,8 +43,8 @@ jobs:
       - id: resolve
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
-          API_VERSION="${{ github.event.inputs.api_version }}"
-          WEB_VERSION="${{ github.event.inputs.web_version }}"
+          API_VERSION="${{ inputs.api_version }}"
+          WEB_VERSION="${{ inputs.web_version }}"
 
           if [[ "$TAG" == mr-review-v* ]]; then
             API_VERSION="${TAG#mr-review-v}"

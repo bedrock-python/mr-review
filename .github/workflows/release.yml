@@ -23,3 +23,14 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.api-released == 'true' || needs.release-please.outputs.web-released == 'true'
+    uses: ./.github/workflows/publish.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      api_version: ${{ needs.release-please.outputs.api-released == 'true' && needs.release-please.outputs.api-version || '' }}
+      web_version: ${{ needs.release-please.outputs.web-released == 'true' && needs.release-please.outputs.web-version || '' }}
