@@ -5,6 +5,7 @@ on:
     tags:
       - "mr-review-v*"
       - "web-app-v*"
+      - "all-in-one-v*"
   # Called by release.yml: a tag pushed with GITHUB_TOKEN does not start a workflow.
   workflow_call:
     inputs:
@@ -13,6 +14,10 @@ on:
         required: false
         default: ""
       web_version:
+        type: string
+        required: false
+        default: ""
+      aio_version:
         type: string
         required: false
         default: ""
@@ -26,6 +31,10 @@ on:
         description: "Web-app version (e.g. 0.1.0)"
         required: false
         default: ""
+      aio_version:
+        description: "All-in-one version (e.g. 0.1.0)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -37,14 +46,17 @@ jobs:
     outputs:
       api-version: ${{ steps.resolve.outputs.api-version }}
       web-version: ${{ steps.resolve.outputs.web-version }}
+      aio-version: ${{ steps.resolve.outputs.aio-version }}
       publish-api: ${{ steps.resolve.outputs.publish-api }}
       publish-web: ${{ steps.resolve.outputs.publish-web }}
+      publish-aio: ${{ steps.resolve.outputs.publish-aio }}
     steps:
       - id: resolve
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
           API_VERSION="${{ inputs.api_version }}"
           WEB_VERSION="${{ inputs.web_version }}"
+          AIO_VERSION="${{ inputs.aio_version }}"
 
           if [[ "$TAG" == mr-review-v* ]]; then
             API_VERSION="${TAG#mr-review-v}"
@@ -52,11 +64,16 @@ jobs:
           if [[ "$TAG" == web-app-v* ]]; then
             WEB_VERSION="${TAG#web-app-v}"
           fi
+          if [[ "$TAG" == all-in-one-v* ]]; then
+            AIO_VERSION="${TAG#all-in-one-v}"
+          fi
 
           echo "api-version=${API_VERSION}" >> "$GITHUB_OUTPUT"
           echo "web-version=${WEB_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "aio-version=${AIO_VERSION}" >> "$GITHUB_OUTPUT"
           echo "publish-api=$([[ -n "$API_VERSION" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "publish-web=$([[ -n "$WEB_VERSION" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "publish-aio=$([[ -n "$AIO_VERSION" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   publish-api:
     needs: resolve-versions
@@ -128,7 +145,7 @@ jobs:
 
   publish-all-in-one:
     needs: resolve-versions
-    if: needs.resolve-versions.outputs.publish-api == 'true' || needs.resolve-versions.outputs.publish-web == 'true'
+    if: needs.resolve-versions.outputs.publish-aio == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -146,15 +163,6 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
-      - name: Resolve all-in-one version
-        id: aio-version
-        run: |
-          if [ -n "${{ needs.resolve-versions.outputs.api-version }}" ]; then
-            echo "tag=${{ needs.resolve-versions.outputs.api-version }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${{ needs.resolve-versions.outputs.web-version }}" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Build and push all-in-one image
         uses: docker/build-push-action@v7
         with:
@@ -163,7 +171,7 @@ jobs:
           target: production
           push: true
           tags: |
-            ghcr.io/bedrock-python/mr-review/all-in-one:${{ steps.aio-version.outputs.tag }}
+            ghcr.io/bedrock-python/mr-review/all-in-one:${{ needs.resolve-versions.outputs.aio-version }}
             ghcr.io/bedrock-python/mr-review/all-in-one:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max

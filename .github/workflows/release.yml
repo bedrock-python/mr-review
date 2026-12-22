@@ -17,6 +17,9 @@ jobs:
       api-version: ${{ steps.release.outputs['services/mr-review--major'] }}.${{ steps.release.outputs['services/mr-review--minor'] }}.${{ steps.release.outputs['services/mr-review--patch'] }}
       web-released: ${{ steps.release.outputs['services/web-app--release_created'] }}
       web-version: ${{ steps.release.outputs['services/web-app--major'] }}.${{ steps.release.outputs['services/web-app--minor'] }}.${{ steps.release.outputs['services/web-app--patch'] }}
+      # The root package has no path prefix in the action's outputs.
+      aio-released: ${{ steps.release.outputs.release_created }}
+      aio-version: ${{ steps.release.outputs.major }}.${{ steps.release.outputs.minor }}.${{ steps.release.outputs.patch }}
     steps:
       - uses: googleapis/release-please-action@v5
         id: release
@@ -26,7 +29,10 @@ jobs:
 
   publish:
     needs: release-please
-    if: needs.release-please.outputs.api-released == 'true' || needs.release-please.outputs.web-released == 'true'
+    if: >-
+      needs.release-please.outputs.api-released == 'true' ||
+      needs.release-please.outputs.web-released == 'true' ||
+      needs.release-please.outputs.aio-released == 'true'
     uses: ./.github/workflows/publish.yml
     permissions:
       contents: read
@@ -34,3 +40,4 @@ jobs:
     with:
       api_version: ${{ needs.release-please.outputs.api-released == 'true' && needs.release-please.outputs.api-version || '' }}
       web_version: ${{ needs.release-please.outputs.web-released == 'true' && needs.release-please.outputs.web-version || '' }}
+      aio_version: ${{ needs.release-please.outputs.aio-released == 'true' && needs.release-please.outputs.aio-version || '' }}

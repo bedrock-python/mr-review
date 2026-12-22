@@ -126,7 +126,15 @@ apply here.
 
 ## Releasing (maintainers only)
 
-Releases are automated. release-please watches `master` and keeps a release pull request per
-service; merging it writes `services/<service>/CHANGELOG.md`, bumps the version and pushes a
-`mr-review-v*` or `web-app-v*` tag. That tag triggers `publish.yml`, which builds and pushes
-the `api`, `web-app` and `all-in-one` images to ghcr.io.
+Releases are automated. release-please watches `master` and keeps one release pull request
+open. Merging it bumps the versions, updates the changelogs, creates the GitHub releases and
+calls `publish.yml`, which pushes the matching images to ghcr.io:
+
+| Image | Tag | Changelog |
+|---|---|---|
+| `api` | `mr-review-v*` | `services/mr-review/CHANGELOG.md` |
+| `web-app` | `web-app-v*` | `services/web-app/CHANGELOG.md` |
+| `all-in-one` | `all-in-one-v*` | `deploy/all-in-one/CHANGELOG.md` |
+
+The all-in-one image contains both services and has a version of its own: a fix or feature
+in either service, or in the image itself, releases it too.

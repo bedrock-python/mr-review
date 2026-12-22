@@ -631,9 +631,9 @@ when the host does not report the commit.
    default `allow_origins` (the two dev-server ports) rejects the UI, and
    `MR_REVIEW__CORS__ALLOW_ORIGINS` has to list the UI's origin or every request fails in
    the browser and succeeds in `curl`. Neither shipped deployment needs it.
-9. **The all-in-one image is `linux/amd64` only.** The `api` and `web-app` images are built
-   for `amd64` and `arm64`; the combined one is not. On Apple Silicon it runs emulated —
-   use the standard deployment if that matters.
+9. **The all-in-one image has its own version.** It contains both services but follows
+   neither number: do not pin it to an `api` or `web-app` version. Before 0.3.0 it was
+   `linux/amd64` only; since then it is built for `arm64` as well.
 10. **`base_url` is the web URL, not the API URL.** GitHub Enterprise gets `/api/v3`
     appended for you, GitLab `/api/v4`, Gitea and Forgejo `/api/v1`. Only the GitHub
     provider notices that its suffix is already there; give GitLab, Gitea or Forgejo an API
@@ -767,7 +767,7 @@ services:
 # RIGHT
 services:
   mr-review:
-    image: ghcr.io/bedrock-python/mr-review/all-in-one:0.2.1
+    image: ghcr.io/bedrock-python/mr-review/all-in-one:0.3.2
     ports: ["127.0.0.1:17240:8000"]
     environment:
       MR_REVIEW__DATA_DIR: "/data"
