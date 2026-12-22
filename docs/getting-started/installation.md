@@ -13,9 +13,8 @@ That's the only requirement.
 
 Single container, everything on one port. Good for trying it out.
 
-The all-in-one image is built for `linux/amd64` only, so on Apple Silicon it runs under
-emulation — use the standard deployment below if that matters; its two images are built for
-`arm64` as well.
+The image is built for `linux/amd64` and `linux/arm64`. It has its own version number,
+separate from the `api` and `web-app` images.
 
 ```bash
 # 1. Create a working directory
