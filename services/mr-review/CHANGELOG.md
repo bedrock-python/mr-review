@@ -2,6 +2,13 @@
 
 <!-- version list -->
 
+## [0.3.1](https://github.com/bedrock-python/mr-review/compare/mr-review-v0.3.0...mr-review-v0.3.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** replace orjson with the patched fork meteorjson ([#261](https://github.com/bedrock-python/mr-review/issues/261)) ([0c1028d](https://github.com/bedrock-python/mr-review/commit/0c1028d05622e2a721043fffb4fc161d53b90c81))
+
 ## [0.3.0](https://github.com/bedrock-python/mr-review/compare/mr-review-v0.2.1...mr-review-v0.3.0) (2026-10-08)
 
 
