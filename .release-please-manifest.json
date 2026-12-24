@@ -1,5 +1,5 @@
 {
-  ".": "0.3.2",
-  "services/mr-review": "0.3.0",
+  ".": "0.3.3",
+  "services/mr-review": "0.3.1",
   "services/web-app": "0.3.2"
 }
