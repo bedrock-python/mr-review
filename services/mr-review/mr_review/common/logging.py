@@ -7,7 +7,7 @@ import sys
 from collections.abc import Callable
 from typing import Any, TextIO
 
-import orjson
+import meteorjson as orjson
 import structlog
 
 _RECURSIVE_MAX_DEPTH = 20
